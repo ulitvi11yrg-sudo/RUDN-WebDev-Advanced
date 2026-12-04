@@ -1,6 +1,6 @@
 /* main это соединение app и библиотек чтоб мой весь кодичек работал, способ его запуска*/
 import { StrictMode } from "react"; /*проверяет код на потенциальные проблемы */
-import { createRoot } from "react-dom/client";/*подключение react к html */
+import { createRoot } from "react-dom/client";/*создаёт корень, в который React будет рендерить приложение */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"; /* это все (вроде) библиотеки*/
 import "./index.css"; 
 import App from "./App.tsx"; /* в нем вся структура страницы!*/
@@ -13,7 +13,7 @@ createRoot(document.getElementById("root")!).render(
   
   createroot-"Возьми эту пустую коробку (div с id="root"), и сделай из неё свой корень (Root)". 
   
-  render - берет то что мы передали превращает его в готовый HTML и вставляет внутрь моего createRoot. */
+  render - создаёт элементы страницы из нашего JSX и вставляет их в корень. */
   
   <StrictMode>
     <QueryClientProvider client={queryClient}>
