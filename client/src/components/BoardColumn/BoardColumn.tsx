@@ -1,22 +1,27 @@
-import type { Card } from "../../types/card";
-import { BoardCard } from "../BoardCard/BoardCard";
-import styles from "./BoardColumn.module.css";
+import { BoardCard } from "../BoardCard/BoardCard"; /*импортирую нашу карточку-кирпичик */
+import type { Card } from "../../types/card"; /*импортирую тип чтобы TypeScript знал как выглядит карточкв */
+import styles from "./BoardColumn.module.css"; /*подключаю стили для колонки */
 
-type Props = { 
-  cards: Card[];  
-}
+/* Описываю какие данные  прилетают в колонку */
+type BoardColumnProps = {
+  cards: Card[]; /*массив карточек которые нужно отрисовать */
+  onDelete: (id: string) => void; /*функция удаления. Она принимает id  и ничего не возвращает */
+};
 
-export function BoardColumn(props: Props) { /* Объявляю компонент BoardColumn, который принимает пропсы типа Props, а Props - это объект с массивом карточек (выше)*/
-  return (  
-    <section className={styles.column}>
-      <h2 className={styles.title}>К выполнению</h2>
-      <div className={styles.cards}>
-        {props.cards.map(card =>  /*props.cards - массив карточек, map - метод для того чтобы пройтись по каждому элементу массива и выполнить функцию для каждого элемента */
+export function BoardColumn({ cards, onDelete }: BoardColumnProps) { /* вытаскиваю cards и onDelete из props */
+  return (
+    <div className={styles.column}> {/*главный контейнер колонки берет стили из модуля */}
+      
+
+
+      {/* иду по массиву карточек через map. Для каждой card создаю компонент BoardCard */}
+      {cards.map((card) => (
         <BoardCard 
-          title={card.title} 
-          isDone={card.isDone} 
-          />)}
-      </div>
-    </section>
+          key={card.id} /*key нужен Reactу чтобы знать какую карточку удалили / обновили*/
+          card={card} /*передаю саму карточку внутрь компонента */
+          onDelete={onDelete} /*прокидываем функцию удаления дальше чтобы кнопка внутри карточки могла ее вызвать */
+        />
+      ))}
+    </div>
   );
 }
