@@ -1,17 +1,49 @@
-import type { Card } from "../types/card"; /*ну тут все ясно */
+import type { Card } from "../types/card";
 
-export async function fetchCards(): Promise<Card[]> {    /*функция  для получения карточек с сервера, при этом функция работает "на фоне". promise - я верну массив(список) карточек, честна :3  */
-  const response = await fetch("/api/cards"); /*response это ответ от сервера ok или not ok ! метод fetch не указан, по умолчанию GET-посмотреть данные */ 
-  if (!response.ok) throw new Error("Не удалось загрузить карточки"); 
-  return response.json(); /*Распаковываем JSON из ответа и возвращаем данные (карточки)*/
+const API_BASE = "/api/cards";
+
+// Получить все карточки
+export async function getCards(): Promise<Card[]> {
+  const response = await fetch(API_BASE);
+  if (!response.ok) {
+    throw new Error("Не удалось получить карточки");
+  }
+  return response.json();
 }
 
-export async function createCard(title: string): Promise<Card> { /*функция для создания карточки, честно сделаю */
-  const response = await fetch("/api/cards", {  /*тоже самое но уде с настройкой, что мы хотим создать карточку на сервере*/
-    method: "POST", /*Post - Возьми вот эти данные и сохрани/создай что-то новое */
-    headers: { "Content-Type": "application/json" }, /*говорим серверу, что мы отправляем данные в формате JSON */
-    body: JSON.stringify({ title, isDone: false, isUrgent: false }), /*тело запроса, что мы хотим создать карточку с таким-то заголовком, и по умолчанию isDone и isUrgent false title вверху*/
+// Создать новую карточку
+export async function createCard(title: string): Promise<Card> {
+  const response = await fetch(API_BASE, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title }),
   });
-  if (!response.ok) throw new Error("Не удалось создать карточку"); /*! = не */
+  if (!response.ok) {
+    throw new Error("Не удалось создать карточку");
+  }
+  return response.json();
+}
+
+// Удалить карточку по id
+export async function deleteCard(id: string): Promise<void> {
+  const response = await fetch(`${API_BASE}/${id}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) {
+    throw new Error("Не удалось удалить карточку");
+  }
+}
+
+// Отметить карточку выполненной / снять отметку (KAN-4)
+// Используем PATCH — меняем одно поле isDone, а не всю карточку
+export async function markCardDone(id: string, isDone: boolean): Promise<Card> {
+  const response = await fetch(`${API_BASE}/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ isDone }),
+  });
+  if (!response.ok) {
+    throw new Error("Не удалось обновить карточку");
+  }
   return response.json();
 }

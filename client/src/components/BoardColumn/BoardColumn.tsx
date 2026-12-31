@@ -1,21 +1,48 @@
-import type { Card } from "../../types/card";
+/* BoardColumn.tsx — колонка с карточками
+   Принимает массив карточек и рендерит каждую через BoardCard.
+   
+   Изменения для KAN-4:
+   - Добавлен фильтр по isDone (скрыть выполненные)
+   - Фильтр управляется через useState */
+
+import { useState } from "react";
 import { BoardCard } from "../BoardCard/BoardCard";
 import styles from "./BoardColumn.module.css";
+import type { Card } from "../../types/card";
 
-type Props = { 
-  cards: Card[];  
+interface BoardColumnProps {
+  cards: Card[];
 }
 
-export function BoardColumn(props: Props) { /* Объявляю компонент BoardColumn, который принимает пропсы типа Props, а Props - это объект с массивом карточек (выше)*/
-  return (  
+export function BoardColumn({ cards }: BoardColumnProps) {
+  // Состояние фильтра: true — скрыть выполненные, false — показать все
+  const [hideDone, setHideDone] = useState(false);
+
+  // Фильтруем карточки: если hideDone=true, убираем выполненные
+  const visibleCards = hideDone
+    ? cards.filter((card) => !card.isDone)
+    : cards;
+
+  return (
     <section className={styles.column}>
-      <h2 className={styles.title}>К выполнению</h2>
+      {/* Шапка колонки с заголовком и фильтром */}
+      <header className={styles.header}>
+        <h2 className={styles.title}>Все карточки</h2>
+        <label className={styles.filter}>
+          <input
+            type="checkbox"
+            checked={hideDone}
+            onChange={() => setHideDone(!hideDone)}
+          />
+          <span>Скрыть выполненные</span>
+        </label>
+      </header>
+
+      {/* Список карточек */}
       <div className={styles.cards}>
-        {props.cards.map(card =>  /*props.cards - массив карточек, map - метод для того чтобы пройтись по каждому элементу массива и выполнить функцию для каждого элемента */
-        <BoardCard 
-          title={card.title} 
-          isDone={card.isDone} 
-          />)}
+        {visibleCards.map((card) => (
+          <BoardCard key={card.id} card={card} />
+        ))}
       </div>
     </section>
   );

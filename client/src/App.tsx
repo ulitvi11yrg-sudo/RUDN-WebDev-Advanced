@@ -1,34 +1,55 @@
-/* app это весь мой интерфейс, мой кодичек*/
+/* App.tsx — корневой компонент приложения
+   Здесь вся структура страницы: шапка, форма, колонка с карточками.
+   
+   Изменения:
+   - Карточки больше не захардкожены — приходят с сервера через useQuery
+   - TanStack Query сам кэширует данные и обновляет их при изменениях
+   - Ключ
+кэша ["cards"] — по нему мутации обновляют данные */
 
-import { BoardHeader } from "./components/BoardHeader/BoardHeader"; 
+import { useQuery } from "@tanstack/react-query";
+import { BoardHeader } from "./components/BoardHeader/BoardHeader";
 import { BoardColumn } from "./components/BoardColumn/BoardColumn";
-import { NewCardForm } from "./components/NewCardForm/NewCardForm"; /*ну тут все ясно я добпвляю свои "кирпичики" */
+import { NewCardForm } from "./components/NewCardForm/NewCardForm";
 import styles from "./App.module.css";
-import type { Card } from "./types/card"; 
-/*импорт все компоненты, стили и тип*/
-const cards: Card[] = [{ /*создаем массив cards типа Card[]*/
-  id: '1', 
-  title: 'Первая карточка', 
-  isDone: false
-},
-{
-  id: '2', 
-  title: 'Вторая карточка', 
-  isDone: false
-},
-{
-  id: '3', 
-  title: 'Третья карточка', 
-  isDone: false
-},
-{
-  id: '4', 
-  title: 'Четвертая карточка', 
-  isDone: true
-}];
+import { getCards } from "./api/cards";
 
 function App() {
-  return ( 
+  // useQuery — хук TanStack Query для получения данных
+  // queryKey: ["cards"] — уникальный ключ кэша
+  // queryFn: getCards — функция, которая делает запрос на сервер
+  const { data: cards = [], isLoading, error } = useQuery({
+    queryKey: ["cards"],
+    queryFn: getCards,
+  });
+
+  // Пока данные грузятся — показываем загрузку
+  if (isLoading) {
+    return (
+      <div className={styles.app}>
+        <BoardHeader />
+        <main className={styles.board}>
+          <p>Загрузка карточек...</p>
+        </main>
+      </div>
+    );
+  }
+
+  // Если ошибка — показываем сообщение
+  if (error) {
+    return (
+      <div className={styles.app}>
+        <BoardHeader />
+        <main className={styles.board}>
+          <p style={{ color: "var(--danger)" }}>
+            Не удалось загрузить карточки: {error.message}
+          </p>
+        </main>
+      </div>
+    );
+  }
+
+  return (
     <div className={styles.app}>
       <BoardHeader />
       <main className={styles.board}>
